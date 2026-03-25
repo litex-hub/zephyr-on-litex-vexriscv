@@ -49,12 +49,25 @@ class SDI_MIPI_Bridge(Board):
         prog = soc.platform.create_programmer(prog="ecpprog")
         prog.load_bitstream(filename)
 
-# Main ---------------------------------------------------------------------------------------------
+class Colorlight_5A_75X(Board):
+    def __init__(self):
+        from litex_boards.targets import colorlight_5a_75x
+        Board.__init__(self, colorlight_5a_75x.BaseSoC)
+        self.bitstream_name="colorlight_5a_75b"
+        self.bitstream_ext=".bit"
+    
+    def load(self, soc, filename):
+        from litex.build.openfpgaloader import OpenFPGALoader
+        prog = OpenFPGALoader(board="colorlight")
+        prog.load_bitstream(filename)
+
+# Lattice ECP5 support -----------------------------------------------------------------------------
 
 supported_boards = {
     # Xilinx
     "arty":         Arty,
     "sdi_mipi_bridge":     SDI_MIPI_Bridge,
+    "colorlight_5a_75x": Colorlight_5A_75X,
 }
 
 def main():
@@ -63,12 +76,13 @@ def main():
     for name in supported_boards.keys():
         description += "- " + name + "\n"
     from litex.soc.integration.soc import LiteXSoCArgumentParser
-    parser = LiteXSoCArgumentParser(description="LiteX SoC on Arty A7 and SDI-MIPI Bridge")
+    parser = LiteXSoCArgumentParser(description="LiteX SoC on Arty A7, SDI-MIPI Bridge and Colorlight 5A-75X")
     parser.add_argument("--toolchain", default="symbiflow", help="FPGA toolchain - vivado, symbiflow or oxide (yosys+nextpnr).")
     parser.add_argument("--board", required=True, help="FPGA board")
     parser.add_argument("--build", action="store_true", help="build bitstream")
     parser.add_argument("--flash", action="store_true", help="Flash bitstream.")
     parser.add_argument("--variant", default=None, help="FPGA board variant")
+    parser.add_argument("--revision", default="7.0", help="Board revision (Colorlight target only)")
     parser.add_argument("--load", action="store_true", help="load bitstream (to SRAM). set path to bitstream")
     parser.add_argument("--with_all", action="store_true", help="Enable all peripherals")
     parser.add_argument("--with_ethernet", action="store_true", help="Enable ethernet (Arty target only)")
@@ -127,6 +141,9 @@ def main():
             print("Board {} is not supported currently".format(board_name))
             continue
         board = supported_boards[board_name]()
+
+        if board_name == "colorlight_5a_75x":
+            soc_kwargs.update(board="5a-75b", revision=args.revision)
 
         soc = SoCZephyr(board.soc_cls, **soc_kwargs)
 
