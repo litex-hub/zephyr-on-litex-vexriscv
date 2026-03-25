@@ -1,13 +1,14 @@
 Zephyr-on-litex-vexriscv
 ========================
 
-Zephyr on LiteX VexRiscv is a LiteX SoC builder for the `litex_vexriscv` platform in Zephyr. Currently it supports [Digilent Arty A7-35T Development Board](https://store.digilentinc.com/arty-a7-artix-7-fpga-development-board-for-makers-and-hobbyists) and [SDI MIPI Video Converter](https://github.com/antmicro/sdi-mipi-video-converter).
+Zephyr on LiteX VexRiscv is a LiteX SoC builder for the `litex_vexriscv` platform in Zephyr. Currently it supports [Digilent Arty A7-35T Development Board](https://store.digilentinc.com/arty-a7-artix-7-fpga-development-board-for-makers-and-hobbyists), [SDI MIPI Video Converter](https://github.com/antmicro/sdi-mipi-video-converter) and [Colorlight 5A-75X](https://github.com/q3k/chubby75/tree/master/5a-75b).
 
 Prerequisites
 ------------
 
 First, if you want to run Zephyr on Digilent Arty, you have to install the F4PGA toolchain. It can be done by following instructions in [this tutorial](https://f4pga-examples.readthedocs.io/en/latest/getting.html).
 For SDI MIPI Video Converter - install oxide (yosys+nextpnr) toolchain by following [these instructions](https://github.com/gatecat/prjoxide#getting-started---complete-flow).
+For Colorlight 5A-75X - install trellis (yosys+nextpnr) toolchain by following [these instructions](https://github.com/YosysHQ/prjtrellis#getting-started).
 
 Then, clone and enter the Zephyr-on-litex-vexriscv repository:
 
@@ -48,6 +49,10 @@ conda activate $FPGA_FAM
     ```bash
     ./make.py --board=sdi_mipi_bridge --build --toolchain=oxide
     ```
+    For Colorlight 5A-75X board (e.g. revision 8.2):
+    ```bash
+    ./make.py --board=colorlight_5a_75x --revision=8.2 --toolchain=trellis --build
+    ```
 
 Build options
 -----
@@ -57,6 +62,7 @@ Build options
 | --board | FPGA board |
 | --build | build bitstream |
 | --variant | FPGA board variant |
+| --revision | Board revision (Colorlight target only) |
 | --load | load bitstream |
 | --with-ethernet | Enable ethernet |
 | --with_i2s | Enable i2s |
@@ -87,4 +93,10 @@ For SDI MIPI board:
 ```bash
 source ./init
 ./make.py --board=sdi_mipi_bridge --load
+```
+
+For Colorlight 5A-75X board:
+```bash
+source ./init
+./make.py --board=colorlight_5a_75x --load
 ```
