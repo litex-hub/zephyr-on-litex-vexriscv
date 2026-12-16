@@ -17,19 +17,13 @@ jobs:
           sudo apt-get install -y libboost-dev libboost-filesystem-dev libboost-thread-dev libboost-program-options-dev libboost-iostreams-dev libboost-dev libboost-system-dev libboost-python-dev libboost-filesystem-dev
           sudo apt-get install -y gcc-riscv64-unknown-elf
         
-      - name: Install OSS CAD tools
-        run: |
-          curl -s https://api.github.com/repos/YosysHQ/oss-cad-suite-build/releases/latest \
-            | grep "browser_download_url.*oss-cad-suite-linux-x64-" \
-            | cut -d : -f 2,3 \
-            | tr -d \" \
-            | wget -qi -
-          tar -xf oss-cad-suite-linux-x64-*.tgz
-          rm -v oss-cad-suite-linux-x64-*.tgz
+      - name: Install OSS CAD Suite
+        uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
         
       - name: Build bitstream
         run: |
-          source oss-cad-suite/environment
           source ./init
           pip3 install packaging meson ninja
           echo $PATH
@@ -53,6 +47,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: Bitstream-build
+          path: Bitstream-build
 
       - name: Install dependencies
         run: |
@@ -79,8 +74,8 @@ jobs:
           west config manifest.project-filter -- -nrf_hw_models
           west config --global update.narrow true
           west update
-          west zephyr-export
           west packages pip --install
+          west zephyr-export
           cd ..
 
       - name: Install Zephyr SDK
@@ -92,7 +87,7 @@ jobs:
       - name: Build Zephyr App
         run: |
           cd zephyrproject/zephyr
-          cat ../../Bitstream-build/overlay.config | xargs west build -b litex_vexriscv samples/philosophers/ -- -DDTC_OVERLAY_FILE= ../../Bitstream-build/overlay.dts
+          cat $GITHUB_WORKSPACE/Bitstream-build/overlay.config | xargs west build -b litex_vexriscv samples/philosophers/ -- -DDTC_OVERLAY_FILE=$GITHUB_WORKSPACE/Bitstream-build/overlay.dts
           cd ../../
 
       - uses: actions/upload-artifact@v4

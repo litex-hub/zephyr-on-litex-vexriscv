@@ -62,8 +62,8 @@ def main():
     description += "Available boards:\n"
     for name in supported_boards.keys():
         description += "- " + name + "\n"
-    from litex.soc.integration.soc import LiteXSoCArgumentParser
-    parser = LiteXSoCArgumentParser(description="LiteX SoC on Arty A7 and SDI-MIPI Bridge")
+    from litex.build.parser import LiteXArgumentParser
+    parser = LiteXArgumentParser(description="LiteX SoC on Arty A7 and SDI-MIPI Bridge")
     parser.add_argument("--toolchain", default="symbiflow", help="FPGA toolchain - vivado, symbiflow or oxide (yosys+nextpnr).")
     parser.add_argument("--board", required=True, help="FPGA board")
     parser.add_argument("--build", action="store_true", help="build bitstream")
@@ -84,6 +84,8 @@ def main():
     parser.add_argument("--spi-data-width", type=int, default=8,      help="SPI data width (maximum transfered bits per xfer, Arty target only)")
     parser.add_argument("--spi-clk-freq",   type=int, default=1e6,    help="SPI clock frequency (Arty target only)")
     parser.add_argument("--spi_flash_rate", default="1:1", help="SPI flash rate, can be 1:1 or 1:2 (Arty target only)")
+    parser.add_argument("--with-sdcard", action="store_true", help="Enable SDCard support.")
+    parser.add_argument("--sdcard-adapter", default="digilent", help="SDCard PMOD adapter (digilent or numato).")
     parser.add_argument("--with_mmcm", action="store_true", help="Enable mmcm (Arty target only)")
     parser.add_argument("--with_watchdog", action="store_true", help="Enable watchdog")
     parser.add_argument("--watchdog_width", type=int, default=32, help="Watchdog width")
@@ -106,6 +108,7 @@ def main():
         args.with_pwm = True
         args.with_mmcm = True
         args.with_watchdog = True
+        args.with_sdcard = True
 
     if args.board == "all":
         board_names = list(supported_boards.keys())
@@ -163,6 +166,10 @@ def main():
                     print("Adding mmcm implicitly, cause i2s core needs special clk signals")
                     soc.add_mmcm(board.mmcm_freq)
                 soc.add_i2s()
+            if args.with_sdcard:
+                from litex_boards.extensions.pmod import PmodNumatoSDCard, PmodSDCard
+                soc.platform.add_extension((PmodNumatoSDCard if args.sdcard_adapter == "numato" else PmodSDCard)("pmodd"))
+                soc.add_sdcard()
 
         build_dir = os.path.join("build", board.bitstream_name)
 
